@@ -1,0 +1,53 @@
+{
+  "_global": {
+    "max_total_layers": 10.0
+  },
+  "BTC/USDT:USDT": {
+    "bias": "SHORT",
+    "mode": "SCALP",
+    "initial_layers": 1.0,
+    "add_layers": 0.5,
+    "max_layers": 2.0,
+    "note": "弱势调整短线模式(V29a)：84.4%胜率15m 2.5σ极值反抽短空，0.5层轻仓回归EMA20落袋"
+  },
+  "ETH/USDT:USDT": {
+    "bias": "SHORT",
+    "mode": "SCALP",
+    "initial_layers": 1.0,
+    "add_layers": 0.5,
+    "max_layers": 2.0,
+    "note": "弱势调整短线模式(V29a)：15m 2.5σ极值反抽短空，0.5层轻仓回归EMA20落袋"
+  },
+  "SOL/USDT:USDT": {
+    "bias": "SHORT",
+    "mode": "SCALP",
+    "initial_layers": 1.0,
+    "add_layers": 0.5,
+    "max_layers": 2.0,
+    "note": "弱势调整短线模式(V29a)：15m 2.5σ极值反抽短空，0.5层轻仓回归EMA20落袋"
+  },
+  "XAU/USDT:USDT": {
+    "bias": "NEUTRAL",
+    "mode": "SWING",
+    "initial_layers": 1.0,
+    "add_layers": 0.5,
+    "max_layers": 1.5,
+    "note": "黄金观望"
+  },
+  "MSTR/USDT:USDT": {
+    "bias": "SHORT",
+    "mode": "SCALP",
+    "initial_layers": 0.5,
+    "add_layers": 0.3,
+    "max_layers": 1.0,
+    "note": "微策略短线模式(V29a)：0.3层轻仓15m 2.5σ极值反抽短空"
+  },
+  "QQQ/USDT:USDT": {
+    "bias": "NEUTRAL",
+    "mode": "SWING",
+    "initial_layers": 1.0,
+    "add_layers": 0.5,
+    "max_layers": 2.0,
+    "note": "纳指观望"
+  }
+}

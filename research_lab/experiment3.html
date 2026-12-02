@@ -1,0 +1,42 @@
+<!-- 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh -->
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实验 03 · SCALP 短线止盈对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f6;color:#132f3c;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1160px;margin:auto;padding:32px 22px}header{padding:30px 34px;background:#11323d;border-radius:17px;color:#f8ffff}h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.02em;margin:6px 0}h2{font-size:21px;margin-bottom:6px}header p{color:#c0d6d9}header small{color:#84daca;font-weight:700;letter-spacing:.16em}.stats{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));border-top:1px solid #446069;padding-top:20px;margin-top:20px}.stats b{font-size:27px;display:block;color:white}.stats span{color:#c0d6d9;font-size:13px}section{background:white;border:1px solid #dfe6e6;padding:24px;margin:18px 0;border-radius:14px}p,.note{color:#526975}.note{font-size:13px;margin-top:12px}.scroll{overflow:auto;margin:16px 0 0}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-size:14px}th,td{padding:9px 11px;border-bottom:1px solid #e5ebec}th{font-size:13px;color:#456271;background:#f1f6f7;position:sticky;top:0}td:first-child,th:first-child{text-align:left}tr.ref{background:#eff4fd}tr.fix{background:#e5f6ef}tr:hover td{background:#f6f4e7}.pos{color:#06715a}.neg{color:#ac4237}.metric{font-weight:650}.filters{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center}select{font:inherit;background:white;color:#143846;border:1px solid #cbd9dc;border-radius:7px;padding:7px 12px}.paths{max-height:480px}.take{margin-top:16px;border-left:3px solid #148775;background:#f2f9f7;padding:14px 16px}.rank{display:flex;align-items:center;gap:7px;justify-content:flex-end}.track{width:85px;text-align:left;background:#e1e9eb;height:7px}.bar{height:100%;display:block;background:currentColor}.rank strong{width:70px;text-align:right}#summary{margin:12px 0;color:#20465c;font-weight:600}summary{cursor:pointer}footer{padding:0 6px 20px;color:#526975;font-size:13px} @media(max-width:680px){main{padding:12px}section,header{padding:16px}.stats{grid-template-columns:1fr 1fr}.stats b{font-size:23px}td,th{padding:8px}.track{display:none}.scroll{font-size:13px}}@media print{.scroll{overflow:visible;max-height:none}table{font-size:10px}td,th{padding:4px}.track{display:none}.filters{display:none}section{padding:10px}main{padding:0}}
+</style>
+<main><header><small>QUANT LAB　/　SCALP　·　03</small><h1>短线止盈对照</h1><p id="period"></p><div class="stats" id="stats"></div></header>
+<section><h2>提高止盈门槛，收益和回撤怎样变化？</h2><p>每组均沿用实验二的入场规则、固定 2.5% 初始止损和 24 小时退出。T01 是实验二的固定止损基准。以下门槛按引擎的当前收益率除以杠杆计算，达到门槛后仍须满足均线条件。</p>
+<div class="filters"><select aria-label="比较窗口" id="window"><option value="compare">全期</option><option value="first">前半期</option><option value="second">后半期</option></select><select aria-label="排序指标" id="rankby"><option value="return_pct">收益率从高到低</option><option value="wallet_dd">钱包回撤从低到高</option><option value="win_pct">胜率从高到低</option></select></div>
+<div class="scroll" id="rank"></div><div class="take" id="reading" aria-live="polite"></div><div class="note">前后两期独立重置本金，分段收益不能直接相加。全部窗口均为样本内研究，未验证未来表现。金额单位均为 USDT。</div></section>
+<section><h2>多空收益与退出方式</h2><p>下表统计全期结果。超时退出与分批平仓可能发生在同一笔交易中。</p><div class="scroll" id="exit"></div>
+<details class="note" open><summary>各组规则</summary>
+<p>T01–T04 等待价格回到 15 分钟 EMA20，最低盈利门槛依次为 0.5%、0.8%、1%、1.5%。</p>
+<p>T05 在满足均线条件且达到 0.5% 时尝试减半，余仓等到 1%。首次达到条件已满 1% 则全部退出。最小交易量和数量精度会影响实际比例。</p>
+<p>T06 沿用 T01 止盈。已收盘的 15 分钟 K 线有利变动达到 0.5% 后，止损移至覆盖双边手续费的价格，不保证覆盖资金费与滑点。</p>
+<p>T07 保留 24 小时退出，取消均线止盈。有利变动达到 0.5% 后按已收盘价格与 1.5 倍 ATR(14) 更新跟踪止损，只收紧。T08 在 T01 上增加 1 小时 EMA20 条件，要求同时回到两条均线的有利一侧。</p></details></section>
+<section><h2>逐笔交易核对</h2><p>开仓日期按 UTC 记录。分批列为首次减仓占原始数量的比例，净盈亏包括全部成交。</p><div class="filters"><select id="model" aria-label="方案"></select><select id="coin" aria-label="币种"><option value="">全部币种</option><option>BTC</option><option>ETH</option><option>SOL</option></select><select id="side" aria-label="方向"><option value="">全部方向</option><option value="LONG">多单</option><option value="SHORT">空单</option></select><select id="kind" aria-label="筛选"><option value="all">全部交易</option><option value="loss">亏损</option><option value="half">分批成交</option><option value="time">24 小时退出</option></select></div><div id="summary" aria-live="polite"></div><div id="paths" class="scroll paths"></div></section>
+<footer>回测采用 BTC、ETH、SOL 永续合约及机械方向过滤。15 分钟 K 线无法还原全部盘中成交顺序。各方案独立重跑，持仓时间会影响后续可交易信号。</footer></main>
+<script>
+const {summary,trades,config}=/*LAB_DATA*/;
+const names={T01:'基准 0.5%',T02:'门槛 0.8%',T03:'门槛 1.0%',T04:'门槛 1.5%',T05:'分批止盈',T06:'手续费保本',T07:'ATR 跟踪',T08:'双均线确认'};
+const $=id=>document.getElementById(id),fmt=n=>n.toFixed(2),pct=n=>fmt(n)+'%',signed=n=>(n>0?'+':'')+fmt(n),money=n=>`<span class="${n>=0?'pos':'neg'}">${signed(n)}</span>`;
+function table(id,heads,rows){$(id).innerHTML='<table><thead><tr>'+heads.map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>'}
+const row=(cells,m)=>`<tr class="${m==='T01'?'ref':m==='T03'?'fix':''}">`+cells.map(v=>`<td>${v}</td>`).join('')+'</tr>';
+const full=summary.filter(t=>t.window==='compare'),base=full[0],best=full.reduce((a,b)=>b.return_pct>a.return_pct?b:a);
+$('period').textContent=`${config.exchange.name.toUpperCase()} · ${base.start} 至 ${base.end} UTC　/　${config.dry_run_wallet} USDT　/　单边费率 ${pct(config.fee*100)}`;
+$('stats').innerHTML=[['全期基准收益率',pct(base.return_pct)],['全期最高收益率 · '+best.model,pct(best.return_pct)],['较基准收益变化',signed(best.return_pct-base.return_pct)+' 个百分点'],['钱包回撤变化',signed(best.wallet_dd-base.wallet_dd)+' 个百分点']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+function rank(){const rows=summary.filter(t=>t.window===$('window').value),k=$('rankby').value,b=rows[0];rows.sort((a,b)=>(a[k]-b[k])*(k==='wallet_dd'?1:-1));
+const max=Math.max(...rows.map(t=>Math.abs(t.return_pct)),0.001);
+table('rank',['方案','净收益率','笔数','胜率','闭仓回撤','钱包回撤','平均小时','夏普'],rows.map(t=>row([t.model+' '+names[t.model],`<div class="rank ${t.return_pct<0?'neg':'pos'}"><div class="track"><span class="bar" style="width:${Math.abs(t.return_pct)/max*100}%"></span></div><strong>${signed(t.return_pct)}%</strong></div>`,t.n,pct(t.win_pct),pct(t.closed_dd),pct(t.wallet_dd),fmt(t.avg_hours),fmt(t.sharpe)],t.model)));
+const x=rows.find(t=>t.model==='T03');$('reading').textContent=`${b.start} 至 ${b.end}，T03 比基准的收益率变化 ${signed(x.return_pct-b.return_pct)} 个百分点，钱包回撤变化 ${signed(x.wallet_dd-b.wallet_dd)} 个百分点。`}
+table('exit',['全期方案','净盈亏','多单','空单','超时笔数','分批笔数','盈利因子'],full.map(t=>row([t.model+' '+names[t.model],money(t.net),money(t.long_net),money(t.short_net),t.timeout,t.partial,fmt(t.pf)],t.model)));
+$('model').innerHTML=full.map(t=>`<option value="${t.model}">${t.model} ${names[t.model]}</option>`).join('');$('model').value=best.model;
+const reasons={mr_tp_mid:'均线止盈',stop_loss:'止损',trailing_stop_loss:'调整后止损',mr_timeout_24h:'24 小时退出',force_exit:'期末退出'};
+function detail(){const rows=trades.filter(t=>t.model===$('model').value&&(!$('coin').value||$('coin').value===t.coin)&&(!$('side').value||$('side').value===t.side)&&({all:true,half:t.partial_pct>0,loss:t.net<0,time:t.reason==='mr_timeout_24h'})[$('kind').value]);
+$('summary').textContent=`${rows.length} 笔　/　净盈亏 ${signed(rows.reduce((v,t)=>v+t.net,0))} USDT`;
+table('paths',['开仓 UTC','币种','方向','持仓小时','入场','分批比例','最后离场','退出原因','净盈亏'],rows.map(t=>row([t.opened,t.coin,t.side==='SHORT'?'空':'多',fmt(t.minutes/60),t.entry,t.partial_pct?pct(t.partial_pct):'—',t.last_price,reasons[t.reason]||'其他',money(t.net)])));$('paths').scrollTop=0}
+for(const id of ['window','rankby'])$(id).onchange=rank;
+for(const id of ['model','coin','side','kind'])$(id).onchange=detail;
+rank();detail();
+</script></html>

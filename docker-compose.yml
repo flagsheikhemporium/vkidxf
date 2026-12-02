@@ -1,0 +1,34 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+services:
+  freqtrade:
+    image: freqtradeorg/freqtrade:stable
+    init: true
+    restart: unless-stopped
+    container_name: freqtrade-gate
+    env_file:
+      - .env
+    volumes:
+      - "./user_data:/freqtrade/user_data"
+      - "./scripts:/freqtrade/scripts:ro"
+    command: >
+      trade
+      --logfile /freqtrade/user_data/logs/freqtrade.log
+      --db-url sqlite:////freqtrade/user_data/tradesv3_live.sqlite
+      --config /freqtrade/user_data/config.json
+      --strategy HumanBiasExecutionStrategy
+
+  bias-panel:
+    image: python:3.12-slim
+    init: true
+    restart: unless-stopped
+    container_name: freqtrade-bias-panel
+    env_file:
+      - .env
+    volumes:
+      - "./bias_panel:/app:ro"
+      - "./web_client/dist:/web_dist:ro"
+      - "./user_data:/data"
+    ports:
+      - "18080:8081"
+      - "18081:8081"
+    command: ["python", "/app/server.py"]

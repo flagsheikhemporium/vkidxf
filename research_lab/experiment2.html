@@ -1,0 +1,54 @@
+<!-- 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh -->
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实验 02 · SCALP 短线止损对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f6;color:#132f3c;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1160px;margin:auto;padding:32px 22px}header{padding:30px 34px;background:#11323d;border-radius:17px;color:#f8ffff}h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.02em;margin:6px 0}h2{font-size:21px;margin-bottom:6px}header p{color:#c0d6d9}header small{color:#84daca;font-weight:700;letter-spacing:.16em}.stats{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));border-top:1px solid #446069;padding-top:20px;margin-top:20px}.stats b{font-size:27px;display:block;color:white}.stats span{color:#c0d6d9;font-size:13px}section{background:white;border:1px solid #dfe6e6;padding:24px;margin:18px 0;border-radius:14px}p,.note{color:#526975}.note{font-size:13px;margin-top:12px}.scroll{overflow:auto;margin:16px 0 0}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-size:14px}th,td{padding:9px 11px;border-bottom:1px solid #e5ebec}th{font-size:13px;color:#456271;background:#f1f6f7;position:sticky;top:0}td:first-child,th:first-child{text-align:left}tr.ref{background:#eff4fd}tr.fix{background:#e5f6ef}tr:hover td{background:#f6f4e7}.pos{color:#06715a}.neg{color:#ac4237}.metric{font-weight:650}.filters{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center}select{font:inherit;background:white;color:#143846;border:1px solid #cbd9dc;border-radius:7px;padding:7px 12px}.paths{max-height:480px}.take{margin-top:16px;border-left:3px solid #148775;background:#f2f9f7;padding:14px 16px}.rank{display:flex;align-items:center;gap:7px;justify-content:flex-end}.track{width:85px;text-align:left;background:#e1e9eb;height:7px}.bar{height:100%;display:block;background:currentColor}.rank strong{width:70px;text-align:right}#summary{margin:12px 0;color:#20465c;font-weight:600}summary{cursor:pointer}footer{padding:0 6px 20px;color:#526975;font-size:13px} @media(max-width:680px){main{padding:12px}section,header{padding:16px}.stats{grid-template-columns:1fr 1fr}.stats b{font-size:23px}td,th{padding:8px}.track{display:none}.scroll{font-size:13px}}@media print{.scroll{overflow:visible;max-height:none}table{font-size:10px}td,th{padding:4px}.track{display:none}.filters{display:none}section{padding:10px}main{padding:0}}
+</style>
+<main>
+<header><small>QUANT LAB　/　SCALP　·　02</small><h1>短线止损与逐笔价格路径</h1><p id="period"></p><div class="stats" id="stats"></div></header>
+<section><h2>相同入场，止损方式改变了什么？</h2><p>原版按有利价格更新止损。固定方案成交时确定止损价，后续不移动。两者的初始止损距离均为 2.5%。</p><div class="take" id="matched"></div><div id="compare" class="scroll"></div><div id="risk" class="note"></div></section>
+<section><h2>各方案独立回测</h2><p>按区间净收益排序。每次重跑允许交易次数变化。最大回撤分别按已平仓结果和钱包净值计算。</p><div class="scroll" id="rank"></div><div class="note">ATR 采用入场前已收盘的 15 分钟 K 线，周期为 14。结构止损取最近 6 根极值，信号止损取上一根极值，均向外留 0.1 ATR。两种 ATR 倍数及两种极值方案均以 2.5% 为初始距离上限。金额单位为 USDT。</div></section>
+<section id="split"><h2>分段复跑</h2><p>每段重新初始化资金，分段收益不能直接相加。两个窗口都来自同一段历史，未做独立样本外验证。</p><div class="scroll" id="windows"></div></section>
+<section><h2>原版交易的浮盈、浮亏与回吐</h2><p>价格变化按标的涨跌幅计，空单已反向。MFE 为持仓期间最大有利变动，MAE 为最大不利变动。回吐等于 MFE 减离场时的有利变动，单位为百分点。</p><div class="scroll" id="groups"></div><div class="note" id="losses"></div></section>
+<section><h2>核对原版每笔交易</h2><p>按币种、方向和盈亏筛选。同入场按币种、方向、时间和成交价匹配。固定列显示该方案的净盈亏，横线表示没有匹配订单。</p>
+<div class="filters"><select id="coin" aria-label="标的"><option value="">全部币种</option><option>BTC</option><option>ETH</option><option>SOL</option></select><select id="side" aria-label="方向"><option value="">多空方向</option><option value="SHORT">做空</option><option value="LONG">做多</option></select><select id="outcome" aria-label="盈亏"><option value="all">全部结果</option><option value="flip">亏损转盈利</option><option value="lost">原版亏损</option><option value="profitable">原版盈利</option><option value="missing">未匹配</option></select><select id="sort" aria-label="排序"><option value="time">开仓时间顺序</option><option value="loss">亏损优先</option><option value="giveback">回吐从高到低</option></select></div><div id="summary" aria-live="polite"></div><div class="scroll paths" id="paths"></div>
+</section>
+<footer>计算口径　｜　K 线价格统计从入场开始，排除退出 K 线的高低点，并纳入实际退出价。同一根 K 线内进出只计成交价，极值可能被低估。价格变动不含杠杆、费用与资金费，净盈亏采用回测引擎记录。历史回测无法反映所有盘中路径和成交滑点。</footer>
+</main>
+<script>
+const study=/*LAB_DATA*/;
+const {tables,paired,config}=study, $=id=>document.getElementById(id);
+const fmt=n=>n==null?'—':n.toFixed(2), sign=n=>n==null?'—':(n>0?'+':'')+fmt(n), pct=n=>n==null?'—':fmt(n)+'%', color=n=>n>0?'pos':n<0?'neg':'';
+const money=n=>`<span class="${color(n)}">${sign(n)}</span>`, total=(arr,k)=>arr.reduce((s,t)=>s+t[k],0);
+function median(rows,k){const v=rows.map(t=>t[k]).sort((a,b)=>a-b),i=Math.floor(v.length/2);return !v.length?null:v.length%2?v[i]:(v[i-1]+v[i])/2}
+function table(id,heads,body){$(id).innerHTML='<table><thead><tr>'+heads.map(x=>`<th>${x}</th>`).join('')+'</tr></thead><tbody>'+body.join('')+'</tbody></table>'}
+function row(vals,cl=''){return `<tr class="${cl}">`+vals.map(v=>`<td>${v}</td>`).join('')+'</tr>'}
+const names={ScalpBaseline:'原版跟踪 2.5%',Fixed250:'固定 2.5%',Fixed200:'固定 2.0%',Fixed150:'固定 1.5%',Fixed100:'固定 1.0%',Trail200:'跟踪 2.0%',Trail150:'跟踪 1.5%',Trail100:'跟踪 1.0%',Atr150:'1.5 倍 ATR',Atr200:'2 倍 ATR',Structure6:'6 根结构极值',Signal1:'信号 K 线极值'};
+const base=tables.compare.find(x=>x.model==='ScalpBaseline'),fixed=tables.compare.find(x=>x.model==='Fixed250');
+const match=paired.filter(t=>t.fixed_usdt!=null),flip=t=>t.fixed_usdt>0&&t.net_usdt<0,changed=match.filter(flip);
+$('period').textContent=`${config.exchange.name.toUpperCase()} 永续　·　BTC / ETH / SOL　·　${base.start} 至 ${base.end} UTC　·　${config.dry_run_wallet} USDT　·　单边费率 ${pct(config.fee*100)}`;
+$('stats').innerHTML=[['原版净收益率',pct(base.return_pct)],['固定 2.5% 净收益率',pct(fixed.return_pct)],['收益率差值',sign(fixed.return_pct-base.return_pct)+' 个百分点'],['匹配入场',`${match.length} / ${paired.length} 笔`]].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('');
+$('matched').textContent=`${match.length} 笔相同入场中，${changed.length} 笔由亏转盈，${match.filter(t=>t.net_usdt>0&&t.fixed_usdt<0).length} 笔由盈转亏。由亏转盈的交易合计从 ${sign(total(changed,'net_usdt'))} 变为 ${sign(total(changed,'fixed_usdt'))} USDT。两种方案的仓位会随账户余额变化。`;
+$('risk').textContent=`固定方案中，做空合计 ${sign(fixed.short_usdt)} USDT，做多合计 ${sign(fixed.long_usdt)} USDT。请同时比较单笔最大亏损和整体回撤。`;
+const cls=t=>t.model==='ScalpBaseline'?'ref':t.model==='Fixed250'?'fix':'';
+table('compare',['方案','笔数','胜率','净盈亏','最差单笔','闭仓回撤','钱包回撤'],[base,fixed].map(t=>row([names[t.model],t.count,pct(t.win_pct),money(t.net_usdt),money(t.worst_usdt),pct(t.closed_dd_pct),pct(t.wallet_dd_pct)],cls(t))));
+const max=Math.max(0.001,...tables.compare.map(t=>Math.abs(t.return_pct)));
+const bar=n=>`<div class="rank ${color(n)}"><div class="track"><span class="bar" style="width:${100*Math.abs(n)/max}%"></span></div><strong>${sign(n)}%</strong></div>`;
+table('rank',['方案','收益率','笔数','胜率','钱包回撤','最差单笔','做多净利','做空净利','夏普'],tables.compare.map(t=>row([names[t.model],bar(t.return_pct),t.count,pct(t.win_pct),pct(t.wallet_dd_pct),money(t.worst_usdt),money(t.long_usdt),money(t.short_usdt),fmt(t.sharpe)],cls(t))));
+if(tables.first&&tables.second)table('windows',['UTC 窗口','方案','笔数','收益率','闭仓回撤','钱包回撤'],[...tables.first,...tables.second].map(t=>row([`${t.start} → ${t.end}`,names[t.model],t.count,pct(t.return_pct),pct(t.closed_dd_pct),pct(t.wallet_dd_pct)],cls(t))));else $('split').hidden=true;
+const lost=paired.filter(t=>t.net_usdt<0);
+table('groups',['原版分组','笔数','MFE 中位数','MAE 中位数','回吐中位数','净盈亏'],[['全部',paired],['盈利',paired.filter(t=>t.net_usdt>0)],['亏损',lost],['亏损转盈利',changed]].map(([name,g])=>row([name,g.length,pct(median(g,'mfe_pct')),pct(median(g,'mae_pct')),fmt(median(g,'giveback_pp')),money(total(g,'net_usdt'))])));
+$('losses').textContent=`原版 ${lost.length} 笔亏损中，有 ${lost.filter(t=>t.mfe_pct>=.5).length} 笔曾有至少 0.5% 的有利波动，其中 ${lost.filter(t=>t.mfe_pct>=1).length} 笔达到 1%。单看浮盈幅度无法确定当时能否满足其他止盈条件。`;
+const reason={mr_tp_mid:'均线止盈',mr_timeout_24h:'24h 超时',stop_loss:'止损',trailing_stop_loss:'跟踪止损',force_exit:'期末退出',liquidation:'强平'};
+function update(){
+ const coin=$('coin').value,side=$('side').value,filter={all:()=>true,flip,lost:t=>t.net_usdt<0,profitable:t=>t.net_usdt>0,missing:t=>t.fixed_usdt==null}[$('outcome').value];
+ const g=paired.filter(t=>(!coin||t.coin===coin)&&(!side||t.side===side)&&filter(t));
+ if($('sort').value==='loss')g.sort((a,b)=>a.net_usdt-b.net_usdt);
+ if($('sort').value==='giveback')g.sort((a,b)=>b.giveback_pp-a.giveback_pp);
+ $('summary').textContent=`共 ${g.length} 笔　·　原版净盈亏 ${sign(total(g,'net_usdt'))} USDT　·　MFE 中位数 ${pct(median(g,'mfe_pct'))}　·　MAE 中位数 ${pct(median(g,'mae_pct'))}`;
+ table('paths',['开仓 UTC','币种','方向','分钟','MFE','MAE','回吐 / 点','原版净利','固定净利','原版退出','固定退出'],g.map(t=>row([t.open_utc,t.coin,t.side==='SHORT'?'空':'多',t.minutes,pct(t.mfe_pct),pct(t.mae_pct),fmt(t.giveback_pp),money(t.net_usdt),money(t.fixed_usdt),reason[t.reason]||'其他',reason[t.fixed_exit]||'—'],flip(t)?'fix':'')));
+ $('paths').scrollTop=0;
+}
+for(const id of ['coin','side','outcome','sort'])$(id).addEventListener('change',update);update();
+</script></html>

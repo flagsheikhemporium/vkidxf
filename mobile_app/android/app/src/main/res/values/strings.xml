@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Quant Bias Cockpit</string>
+    <string name="title_activity_main">Quant Bias Cockpit</string>
+    <string name="package_name">io.quantbias.cockpit</string>
+    <string name="custom_url_scheme">io.quantbias.cockpit</string>
+</resources>
